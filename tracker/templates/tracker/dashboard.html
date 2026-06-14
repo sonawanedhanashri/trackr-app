@@ -2,6 +2,7 @@
 {% load static %}
 
 {% block content %}
+<!-- Stats Grid -->
 <section class="dashboard-stats-grid">
     <!-- Stat: Total -->
     <div class="stat-card" data-status-filter="">
@@ -60,8 +61,27 @@
     </div>
 </section>
 
+<!-- Analytics Section (Charts) -->
+<section class="analytics-section">
+    <!-- Status Breakdown Doughnut Chart -->
+    <div class="chart-panel glass-card">
+        <h3><i class="fa-solid fa-chart-pie"></i> Status Distribution</h3>
+        <div class="chart-container-wrapper">
+            <canvas id="statusPieChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Applications per Month Bar Chart -->
+    <div class="chart-panel glass-card">
+        <h3><i class="fa-solid fa-chart-column"></i> Activity (Last 6 Months)</h3>
+        <div class="chart-container-wrapper">
+            <canvas id="monthlyBarChart"></canvas>
+        </div>
+    </div>
+</section>
+
 <!-- Controls & Search -->
-<section class="controls-panel">
+<section class="controls-panel glass-card">
     <form method="GET" action="{% url 'dashboard' %}" class="filter-form">
         <div class="search-box">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -84,69 +104,62 @@
     </form>
 </section>
 
-<!-- Job Applications Table/List -->
-<section class="table-container shadow-premium">
+<!-- Job Applications Cards Grid -->
+<section class="jobs-grid-container">
     {% if applications %}
-        <div class="responsive-table-wrapper">
-            <table class="applications-table">
-                <thead>
-                    <tr>
-                        <th>Company</th>
-                        <th>Job Role</th>
-                        <th>Date Applied</th>
-                        <th>Status</th>
-                        <th>Notes</th>
-                        <th class="text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for app in applications %}
-                        <tr class="table-row-animate">
-                            <td class="company-cell">
-                                <div class="company-avatar">{{ app.company_name|slice:":1"|upper }}</div>
-                                <span class="company-name">{{ app.company_name }}</span>
-                            </td>
-                            <td class="role-cell">{{ app.job_role }}</td>
-                            <td class="date-cell">{{ app.date_applied|date:"M d, Y" }}</td>
-                            <td>
-                                <span class="badge badge-{{ app.status|lower }}">
-                                    <span class="badge-dot"></span>
-                                    {{ app.status }}
-                                </span>
-                            </td>
-                            <td class="notes-cell">
-                                {% if app.notes %}
-                                    <span class="truncated-notes" title="{{ app.notes }}">{{ app.notes|truncatechars:50 }}</span>
-                                {% else %}
-                                    <span class="no-notes">--</span>
-                                {% endif %}
-                            </td>
-                            <td class="actions-cell text-right">
-                                <button class="action-btn edit-btn" 
-                                        data-id="{{ app.id }}"
-                                        data-company="{{ app.company_name }}"
-                                        data-role="{{ app.job_role }}"
-                                        data-date="{{ app.date_applied|date:'Y-m-d' }}"
-                                        data-status="{{ app.status }}"
-                                        data-notes="{{ app.notes|default:'' }}"
-                                        title="Edit Application">
-                                    <i class="fa-regular fa-pen-to-square"></i>
-                                </button>
-                                <button class="action-btn delete-btn" 
-                                        data-id="{{ app.id }}"
-                                        data-company="{{ app.company_name }}"
-                                        data-role="{{ app.job_role }}"
-                                        title="Delete Application">
-                                    <i class="fa-regular fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="jobs-grid">
+            {% for app in applications %}
+                <div class="job-card glass-card">
+                    <div class="job-card-header">
+                        <div class="company-info">
+                            <div class="company-logo">{{ app.company_name|slice:":1"|upper }}</div>
+                            <div class="company-details">
+                                <span class="company-name" title="{{ app.company_name }}">{{ app.company_name }}</span>
+                                <span class="job-role">{{ app.job_role }}</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-{{ app.status|lower }}">
+                            <span class="badge-dot"></span>
+                            {{ app.status }}
+                        </span>
+                    </div>
+                    
+                    <div class="job-card-body">
+                        {% if app.notes %}
+                            <p class="job-notes" title="{{ app.notes }}">{{ app.notes }}</p>
+                        {% else %}
+                            <p class="job-notes job-notes-empty">No preparation notes logged.</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="job-card-footer">
+                        <span class="applied-date"><i class="fa-regular fa-calendar"></i> Applied {{ app.date_applied|date:"M d, Y" }}</span>
+                        
+                        <div class="card-actions">
+                            <button class="card-action-btn edit edit-btn" 
+                                    data-id="{{ app.id }}"
+                                    data-company="{{ app.company_name }}"
+                                    data-role="{{ app.job_role }}"
+                                    data-date="{{ app.date_applied|date:'Y-m-d' }}"
+                                    data-status="{{ app.status }}"
+                                    data-notes="{{ app.notes|default:'' }}"
+                                    title="Edit Application">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </button>
+                            <button class="card-action-btn delete delete-btn" 
+                                    data-id="{{ app.id }}"
+                                    data-company="{{ app.company_name }}"
+                                    data-role="{{ app.job_role }}"
+                                    title="Delete Application">
+                                <i class="fa-regular fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
     {% else %}
-        <div class="empty-state">
+        <div class="glass-card empty-state">
             <div class="empty-icon"><i class="fa-solid fa-briefcase"></i></div>
             <h3>No job applications found</h3>
             <p>Ready to start tracking? Add your first job application using the button above.</p>
@@ -261,4 +274,146 @@
         </form>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Parse chart data from Django context
+        const statusLabels = {{ chart_status_labels|safe }};
+        const statusData = {{ chart_status_data|safe }};
+        const monthsLabels = {{ chart_months_labels|safe }};
+        const monthsData = {{ chart_months_data|safe }};
+        
+        // Check if there's any data to display
+        const hasData = statusData.some(val => val > 0);
+        
+        // Status Pie Chart
+        const ctxPie = document.getElementById('statusPieChart');
+        if (ctxPie) {
+            if (!hasData) {
+                // Render an empty state chart
+                new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['No Data'],
+                        datasets: [{
+                            data: [1],
+                            backgroundColor: ['rgba(255, 255, 255, 0.05)'],
+                            borderColor: ['rgba(255, 255, 255, 0.08)'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#94a3b8' }
+                            },
+                            tooltip: { enabled: false }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            } else {
+                new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusLabels,
+                        datasets: [{
+                            data: statusData,
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.7)',  // Applied (Blue)
+                                'rgba(168, 85, 247, 0.7)', // Interview (Purple)
+                                'rgba(16, 185, 129, 0.7)',  // Offered (Green)
+                                'rgba(244, 63, 94, 0.7)'    // Rejected (Rose)
+                            ],
+                            borderColor: [
+                                '#3b82f6',
+                                '#a855f7',
+                                '#10b981',
+                                '#f43f5e'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#f8fafc',
+                                    font: {
+                                        family: 'Inter',
+                                        size: 11
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+        }
+        
+        // Monthly Bar Chart
+        const ctxBar = document.getElementById('monthlyBarChart');
+        if (ctxBar) {
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: monthsLabels,
+                    datasets: [{
+                        label: 'Applications',
+                        data: monthsData,
+                        backgroundColor: 'rgba(168, 85, 247, 0.5)',
+                        borderColor: '#a855f7',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        hoverBackgroundColor: 'rgba(168, 85, 247, 0.7)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: {
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)'
+                            },
+                            ticks: {
+                                color: '#94a3b8',
+                                stepSize: 1,
+                                font: {
+                                    family: 'Inter'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
 {% endblock %}

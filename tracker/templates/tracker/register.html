@@ -1,0 +1,50 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card shadow-premium animate-fade-in">
+        <div class="auth-header">
+            <div class="auth-icon-wrapper">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h2>Create Account</h2>
+            <p>Start tracking and managing your job applications</p>
+        </div>
+        
+        <form method="POST" action="{% url 'register' %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username"><i class="fa-regular fa-user"></i> Username</label>
+                <input type="text" id="username" name="username" required placeholder="Choose a username" class="form-input" autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="name@example.com" class="form-input" autocomplete="email">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-key"></i> Password</label>
+                    <input type="password" id="password" name="password" required placeholder="••••••••" class="form-input" autocomplete="new-password">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password_confirm"><i class="fa-solid fa-shield-halved"></i> Confirm</label>
+                    <input type="password" id="password_confirm" name="password_confirm" required placeholder="••••••••" class="form-input" autocomplete="new-password">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-full-width">
+                <span>Create Workspace</span> <i class="fa-solid fa-rocket"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

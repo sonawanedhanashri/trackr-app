@@ -1,0 +1,183 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="profile-container animate-fade-in">
+    <!-- Row of conversion rate metrics -->
+    <div class="profile-stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon-wrapper total">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-value">{{ stats.total }}</h3>
+                <p class="stat-label">Total Applications</p>
+            </div>
+            <div class="stat-glow"></div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon-wrapper interview">
+                <i class="fa-solid fa-comments"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-value">{{ stats.interview_rate }}%</h3>
+                <p class="stat-label">Interview Rate</p>
+            </div>
+            <div class="stat-glow"></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper offered">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-value">{{ stats.offer_rate }}%</h3>
+                <p class="stat-label">Offer Rate</p>
+            </div>
+            <div class="stat-glow"></div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon-wrapper rejected">
+                <i class="fa-solid fa-circle-xmark"></i>
+            </div>
+            <div class="stat-info">
+                <h3 class="stat-value">{{ stats.rejection_rate }}%</h3>
+                <p class="stat-label">Rejection Rate</p>
+            </div>
+            <div class="stat-glow"></div>
+        </div>
+    </div>
+
+    <div class="profile-main-layout">
+        <!-- Left Column: User Profile Details Card -->
+        <div class="profile-card shadow-premium glass-card">
+            <div class="profile-avatar-wrapper">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" class="profile-avatar-large">
+                {% else %}
+                    <div class="profile-avatar-initials-large">{{ user.username|slice:":2"|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="profile-meta">
+                <h2>{{ user.first_name }} {{ user.last_name|default:user.username }}</h2>
+                <p class="profile-title"><i class="fa-solid fa-laptop-code"></i> {{ profile.title|default:"Job Seeker" }}</p>
+                <p class="profile-location"><i class="fa-solid fa-location-dot"></i> {{ profile.location|default:"Planet Earth" }}</p>
+                
+                {% if profile.bio %}
+                    <p class="profile-bio">{{ profile.bio }}</p>
+                {% else %}
+                    <p class="profile-bio-empty">No bio written yet. Tell us about yourself!</p>
+                {% endif %}
+            </div>
+            
+            <div class="profile-socials">
+                {% if profile.linkedin_profile %}
+                    <a href="{{ profile.linkedin_profile }}" target="_blank" class="social-link linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+                {% endif %}
+                {% if profile.github_profile %}
+                    <a href="{{ profile.github_profile }}" target="_blank" class="social-link github" title="GitHub"><i class="fa-brands fa-square-github"></i></a>
+                {% endif %}
+            </div>
+            
+            <div class="profile-status-summary">
+                <h3>Application Funnel</h3>
+                <div class="funnel-item">
+                    <span class="funnel-label">Applied ({{ stats.applied }})</span>
+                    <div class="funnel-bar-bg"><div class="funnel-bar-fill applied" style="width: {{ stats.applied_pct }}%"></div></div>
+                </div>
+                <div class="funnel-item">
+                    <span class="funnel-label">Interviews ({{ stats.interview }})</span>
+                    <div class="funnel-bar-bg"><div class="funnel-bar-fill interview" style="width: {{ stats.interview_pct }}%"></div></div>
+                </div>
+                <div class="funnel-item">
+                    <span class="funnel-label">Offered ({{ stats.offered }})</span>
+                    <div class="funnel-bar-bg"><div class="funnel-bar-fill offered" style="width: {{ stats.offered_pct }}%"></div></div>
+                </div>
+                <div class="funnel-item">
+                    <span class="funnel-label">Rejected ({{ stats.rejected }})</span>
+                    <div class="funnel-bar-bg"><div class="funnel-bar-fill rejected" style="width: {{ stats.rejected_pct }}%"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Settings Form -->
+        <div class="settings-card shadow-premium glass-card">
+            <h2>Profile Settings</h2>
+            <form method="POST" action="{% url 'profile' %}" enctype="multipart/form-data" class="profile-form">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" placeholder="First Name" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" placeholder="Last Name" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" value="{{ user.email }}" placeholder="email@example.com" class="form-input">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="title">Target Job Title</label>
+                        <input type="text" id="title" name="title" value="{{ profile.title|default:'' }}" placeholder="e.g. Senior Frontend Developer" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" value="{{ profile.location|default:'' }}" placeholder="e.g. San Francisco, CA" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" rows="3" placeholder="Brief summary of your professional background..." class="form-input">{{ profile.bio|default:'' }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="github_profile">GitHub Profile URL</label>
+                        <input type="url" id="github_profile" name="github_profile" value="{{ profile.github_profile|default:'' }}" placeholder="https://github.com/username" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkedin_profile">LinkedIn Profile URL</label>
+                        <input type="url" id="linkedin_profile" name="linkedin_profile" value="{{ profile.linkedin_profile|default:'' }}" placeholder="https://linkedin.com/in/username" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="avatar">Upload Avatar Image</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="avatar" name="avatar" class="file-upload-input" accept="image/*">
+                        <span class="file-upload-label"><i class="fa-solid fa-cloud-arrow-up"></i> Choose an image...</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show selected filename in custom upload label
+    const fileInput = document.getElementById('avatar');
+    if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+            const fileName = e.target.files[0]?.name;
+            const label = document.querySelector('.file-upload-label');
+            if (fileName && label) {
+                label.innerHTML = `<i class="fa-solid fa-file-image"></i> ${fileName}`;
+            }
+        });
+    }
+</script>
+{% endblock %}
