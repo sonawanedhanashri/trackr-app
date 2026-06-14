@@ -1,0 +1,264 @@
+{% extends 'tracker/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="dashboard-stats-grid">
+    <!-- Stat: Total -->
+    <div class="stat-card" data-status-filter="">
+        <div class="stat-icon-wrapper total">
+            <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <div class="stat-info">
+            <h3 class="stat-value">{{ stats.total }}</h3>
+            <p class="stat-label">Total Applications</p>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <!-- Stat: Applied -->
+    <div class="stat-card" data-status-filter="Applied">
+        <div class="stat-icon-wrapper applied">
+            <i class="fa-solid fa-paper-plane"></i>
+        </div>
+        <div class="stat-info">
+            <h3 class="stat-value">{{ stats.applied }}</h3>
+            <p class="stat-label">Applied</p>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <!-- Stat: Interview -->
+    <div class="stat-card" data-status-filter="Interview">
+        <div class="stat-icon-wrapper interview">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="stat-info">
+            <h3 class="stat-value">{{ stats.interview }}</h3>
+            <p class="stat-label">Interviews</p>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <!-- Stat: Offered -->
+    <div class="stat-card" data-status-filter="Offered">
+        <div class="stat-icon-wrapper offered">
+            <i class="fa-solid fa-award"></i>
+        </div>
+        <div class="stat-info">
+            <h3 class="stat-value">{{ stats.offered }}</h3>
+            <p class="stat-label">Offered</p>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+    <!-- Stat: Rejected -->
+    <div class="stat-card" data-status-filter="Rejected">
+        <div class="stat-icon-wrapper rejected">
+            <i class="fa-solid fa-circle-xmark"></i>
+        </div>
+        <div class="stat-info">
+            <h3 class="stat-value">{{ stats.rejected }}</h3>
+            <p class="stat-label">Rejected</p>
+        </div>
+        <div class="stat-glow"></div>
+    </div>
+</section>
+
+<!-- Controls & Search -->
+<section class="controls-panel">
+    <form method="GET" action="{% url 'dashboard' %}" class="filter-form">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" name="search" placeholder="Search company, role, or notes..." value="{{ search_query }}" class="form-input">
+        </div>
+        <div class="select-box">
+            <select name="status" class="form-input" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-filter"></i> Filter</button>
+            {% if search_query or status_filter %}
+                <a href="{% url 'dashboard' %}" class="btn btn-text"><i class="fa-solid fa-xmark"></i> Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</section>
+
+<!-- Job Applications Table/List -->
+<section class="table-container shadow-premium">
+    {% if applications %}
+        <div class="responsive-table-wrapper">
+            <table class="applications-table">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Date Applied</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr class="table-row-animate">
+                            <td class="company-cell">
+                                <div class="company-avatar">{{ app.company_name|slice:":1"|upper }}</div>
+                                <span class="company-name">{{ app.company_name }}</span>
+                            </td>
+                            <td class="role-cell">{{ app.job_role }}</td>
+                            <td class="date-cell">{{ app.date_applied|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge badge-{{ app.status|lower }}">
+                                    <span class="badge-dot"></span>
+                                    {{ app.status }}
+                                </span>
+                            </td>
+                            <td class="notes-cell">
+                                {% if app.notes %}
+                                    <span class="truncated-notes" title="{{ app.notes }}">{{ app.notes|truncatechars:50 }}</span>
+                                {% else %}
+                                    <span class="no-notes">--</span>
+                                {% endif %}
+                            </td>
+                            <td class="actions-cell text-right">
+                                <button class="action-btn edit-btn" 
+                                        data-id="{{ app.id }}"
+                                        data-company="{{ app.company_name }}"
+                                        data-role="{{ app.job_role }}"
+                                        data-date="{{ app.date_applied|date:'Y-m-d' }}"
+                                        data-status="{{ app.status }}"
+                                        data-notes="{{ app.notes|default:'' }}"
+                                        title="Edit Application">
+                                    <i class="fa-regular fa-pen-to-square"></i>
+                                </button>
+                                <button class="action-btn delete-btn" 
+                                        data-id="{{ app.id }}"
+                                        data-company="{{ app.company_name }}"
+                                        data-role="{{ app.job_role }}"
+                                        title="Delete Application">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fa-solid fa-briefcase"></i></div>
+            <h3>No job applications found</h3>
+            <p>Ready to start tracking? Add your first job application using the button above.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- MODAL: ADD APPLICATION -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>Add Job Application</h2>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <form method="POST" action="{% url 'add_application' %}" class="modal-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="add_company_name">Company Name <span class="required">*</span></label>
+                <input type="text" id="add_company_name" name="company_name" required placeholder="e.g. Google, Stripe, Canva" class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="add_job_role">Job Role <span class="required">*</span></label>
+                <input type="text" id="add_job_role" name="job_role" required placeholder="e.g. Software Engineer, UI/UX Designer" class="form-input">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="add_date_applied">Date Applied <span class="required">*</span></label>
+                    <input type="date" id="add_date_applied" name="date_applied" required value="{% now 'Y-m-d' %}" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="add_status">Status <span class="required">*</span></label>
+                    <select id="add_status" name="status" required class="form-input">
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="add_notes">Notes</label>
+                <textarea id="add_notes" name="notes" rows="4" placeholder="Salary, recruiter name, job description, preparation notes..." class="form-input"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: EDIT APPLICATION -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h2>Edit Job Application</h2>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <form id="editForm" method="POST" action="" class="modal-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="edit_company_name">Company Name <span class="required">*</span></label>
+                <input type="text" id="edit_company_name" name="company_name" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="edit_job_role">Job Role <span class="required">*</span></label>
+                <input type="text" id="edit_job_role" name="job_role" required class="form-input">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit_date_applied">Date Applied <span class="required">*</span></label>
+                    <input type="date" id="edit_date_applied" name="date_applied" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="edit_status">Status <span class="required">*</span></label>
+                    <select id="edit_status" name="status" required class="form-input">
+                        {% for code, label in status_choices %}
+                            <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="edit_notes">Notes</label>
+                <textarea id="edit_notes" name="notes" rows="4" class="form-input"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: DELETE APPLICATION -->
+<div class="modal-overlay" id="deleteModal">
+    <div class="modal-card modal-confirm">
+        <div class="modal-header danger">
+            <h2>Delete Application</h2>
+            <button class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="confirm-icon"><i class="fa-regular fa-trash-can"></i></div>
+            <p>Are you sure you want to delete the job application for <strong id="deleteJobText"></strong>?</p>
+            <p class="warning-subtext">This action cannot be undone.</p>
+        </div>
+        <form id="deleteForm" method="POST" action="">
+            {% csrf_token %}
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
